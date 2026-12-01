@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "name": "潮汐组三场工作坊",
+  "days": [
+    "周五"
+  ],
+  "periods": [
+    {
+      "start": "09:00",
+      "end": "09:45"
+    },
+    {
+      "start": "09:50",
+      "end": "10:35"
+    }
+  ],
+  "rooms": [
+    {
+      "id": "east",
+      "name": "东教室",
+      "capacity": 24,
+      "tags": [
+        "desk"
+      ],
+      "blocked": []
+    },
+    {
+      "id": "west",
+      "name": "西教室",
+      "capacity": 24,
+      "tags": [
+        "desk"
+      ],
+      "blocked": []
+    }
+  ],
+  "meetings": [
+    {
+      "id": "map",
+      "name": "水尺读图",
+      "duration": 1,
+      "size": 12,
+      "groups": [
+        "潮汐组"
+      ],
+      "teachers": [
+        "读图教学席"
+      ],
+      "requires": [
+        "desk"
+      ],
+      "slots": [
+        {
+          "day": 0,
+          "start": 0,
+          "cost": 0
+        },
+        {
+          "day": 0,
+          "start": 1,
+          "cost": 0
+        }
+      ]
+    },
+    {
+      "id": "fold",
+      "name": "堤线折纸",
+      "duration": 1,
+      "size": 12,
+      "groups": [
+        "潮汐组"
+      ],
+      "teachers": [
+        "折纸教学席"
+      ],
+      "requires": [
+        "desk"
+      ],
+      "slots": [
+        {
+          "day": 0,
+          "start": 0,
+          "cost": 0
+        },
+        {
+          "day": 0,
+          "start": 1,
+          "cost": 0
+        }
+      ]
+    },
+    {
+      "id": "log",
+      "name": "潮位记谱",
+      "duration": 1,
+      "size": 12,
+      "groups": [
+        "潮汐组"
+      ],
+      "teachers": [
+        "记谱教学席"
+      ],
+      "requires": [
+        "desk"
+      ],
+      "slots": [
+        {
+          "day": 0,
+          "start": 0,
+          "cost": 0
+        },
+        {
+          "day": 0,
+          "start": 1,
+          "cost": 0
+        }
+      ]
+    }
+  ]
+}

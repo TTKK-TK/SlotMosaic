@@ -1,0 +1,699 @@
+{
+  "version": 1,
+  "name": "棱镜工坊开放周",
+  "calendarId": "prism-open-week",
+  "days": [
+    "周一",
+    "周二",
+    "周三"
+  ],
+  "periods": [
+    {
+      "start": "09:00",
+      "end": "09:45"
+    },
+    {
+      "start": "09:50",
+      "end": "10:35"
+    },
+    {
+      "start": "10:40",
+      "end": "11:25"
+    },
+    {
+      "start": "11:30",
+      "end": "12:15"
+    }
+  ],
+  "rooms": [
+    {
+      "id": "prism",
+      "name": "光学校准室",
+      "capacity": 24,
+      "tags": [
+        "optics",
+        "dark",
+        "screen"
+      ],
+      "blocked": []
+    },
+    {
+      "id": "ink",
+      "name": "印刷工坊",
+      "capacity": 18,
+      "tags": [
+        "print",
+        "sink",
+        "bench"
+      ],
+      "blocked": []
+    },
+    {
+      "id": "studio",
+      "name": "制图教室",
+      "capacity": 36,
+      "tags": [
+        "desk",
+        "screen"
+      ],
+      "blocked": []
+    },
+    {
+      "id": "forum",
+      "name": "阶梯展演厅",
+      "capacity": 52,
+      "tags": [
+        "desk",
+        "screen",
+        "stage"
+      ],
+      "blocked": []
+    },
+    {
+      "id": "yard",
+      "name": "屋顶观察台",
+      "capacity": 28,
+      "tags": [
+        "field",
+        "bench"
+      ],
+      "blocked": [
+        {
+          "day": 2,
+          "period": 0
+        }
+      ]
+    }
+  ],
+  "meetings": [
+    {
+      "id": "darkbox",
+      "name": "暗箱与光路",
+      "duration": 2,
+      "size": 18,
+      "groups": [
+        "晨星组"
+      ],
+      "teachers": [
+        "光学校准席"
+      ],
+      "requires": [
+        "optics",
+        "dark"
+      ],
+      "slots": [
+        {
+          "day": 0,
+          "start": 0,
+          "cost": 0
+        },
+        {
+          "day": 0,
+          "start": 2,
+          "cost": 4
+        }
+      ],
+      "baseline": {
+        "day": 0,
+        "start": 0,
+        "room": "prism"
+      }
+    },
+    {
+      "id": "pinhole",
+      "name": "针孔标定",
+      "duration": 1,
+      "size": 20,
+      "groups": [
+        "晨星组"
+      ],
+      "teachers": [
+        "光学校准席"
+      ],
+      "requires": [
+        "optics"
+      ],
+      "slots": [
+        {
+          "day": 0,
+          "start": 2,
+          "cost": 0
+        },
+        {
+          "day": 1,
+          "start": 0,
+          "cost": 2
+        }
+      ],
+      "baseline": {
+        "day": 0,
+        "start": 2,
+        "room": "prism"
+      }
+    },
+    {
+      "id": "lenses",
+      "name": "透镜比对图谱",
+      "duration": 1,
+      "size": 18,
+      "groups": [
+        "晨星组"
+      ],
+      "teachers": [
+        "镜片绘测席"
+      ],
+      "requires": [
+        "optics"
+      ],
+      "slots": [
+        {
+          "day": 1,
+          "start": 0,
+          "cost": 0
+        },
+        {
+          "day": 1,
+          "start": 1,
+          "cost": 4
+        },
+        {
+          "day": 1,
+          "start": 2,
+          "cost": 3
+        },
+        {
+          "day": 2,
+          "start": 0,
+          "cost": 0
+        }
+      ],
+      "baseline": {
+        "day": 1,
+        "start": 0,
+        "room": "prism"
+      }
+    },
+    {
+      "id": "sundial",
+      "name": "日影刻度试验",
+      "duration": 1,
+      "size": 16,
+      "groups": [
+        "晨星组"
+      ],
+      "teachers": [
+        "镜片绘测席"
+      ],
+      "requires": [
+        "optics"
+      ],
+      "slots": [
+        {
+          "day": 2,
+          "start": 0,
+          "cost": 0
+        },
+        {
+          "day": 2,
+          "start": 1,
+          "cost": 0
+        }
+      ],
+      "baseline": {
+        "day": 2,
+        "start": 0,
+        "room": "prism"
+      }
+    },
+    {
+      "id": "terrain",
+      "name": "地纹制图",
+      "duration": 1,
+      "size": 30,
+      "groups": [
+        "潮汐组"
+      ],
+      "teachers": [
+        "制图教学席"
+      ],
+      "requires": [
+        "desk",
+        "screen"
+      ],
+      "slots": [
+        {
+          "day": 0,
+          "start": 0,
+          "cost": 1
+        },
+        {
+          "day": 0,
+          "start": 1,
+          "cost": 0
+        },
+        {
+          "day": 2,
+          "start": 3,
+          "cost": 0
+        }
+      ],
+      "baseline": {
+        "day": 0,
+        "start": 0,
+        "room": "forum"
+      },
+      "preferredRooms": [
+        "studio"
+      ],
+      "roomPenalty": 2
+    },
+    {
+      "id": "typeset",
+      "name": "手排铅字",
+      "duration": 2,
+      "size": 16,
+      "groups": [
+        "木纹组"
+      ],
+      "teachers": [
+        "版画教学席"
+      ],
+      "requires": [
+        "print",
+        "sink"
+      ],
+      "slots": [
+        {
+          "day": 0,
+          "start": 0,
+          "cost": 0
+        },
+        {
+          "day": 1,
+          "start": 2,
+          "cost": 1
+        },
+        {
+          "day": 2,
+          "start": 1,
+          "cost": 2
+        }
+      ],
+      "baseline": {
+        "day": 0,
+        "start": 0,
+        "room": "ink"
+      }
+    },
+    {
+      "id": "binding",
+      "name": "书脊装订",
+      "duration": 2,
+      "size": 18,
+      "groups": [
+        "木纹组"
+      ],
+      "teachers": [
+        "版画教学席"
+      ],
+      "requires": [
+        "bench"
+      ],
+      "slots": [
+        {
+          "day": 0,
+          "start": 2,
+          "cost": 0
+        },
+        {
+          "day": 1,
+          "start": 0,
+          "cost": 1
+        },
+        {
+          "day": 2,
+          "start": 2,
+          "cost": 1
+        }
+      ],
+      "baseline": {
+        "day": 0,
+        "start": 2,
+        "room": "ink"
+      },
+      "preferredRooms": [
+        "ink"
+      ],
+      "roomPenalty": 2
+    },
+    {
+      "id": "echo",
+      "name": "回声地图",
+      "duration": 1,
+      "size": 44,
+      "groups": [
+        "潮汐组",
+        "灯塔组"
+      ],
+      "teachers": [
+        "制图教学席"
+      ],
+      "requires": [
+        "stage"
+      ],
+      "slots": [
+        {
+          "day": 0,
+          "start": 1,
+          "cost": 0
+        },
+        {
+          "day": 1,
+          "start": 3,
+          "cost": 2
+        },
+        {
+          "day": 2,
+          "start": 0,
+          "cost": 1
+        }
+      ],
+      "baseline": {
+        "day": 0,
+        "start": 1,
+        "room": "forum"
+      }
+    },
+    {
+      "id": "facets",
+      "name": "折面灯罩",
+      "duration": 2,
+      "size": 25,
+      "groups": [
+        "星图组"
+      ],
+      "teachers": [
+        "造型教学席"
+      ],
+      "requires": [
+        "desk"
+      ],
+      "slots": [
+        {
+          "day": 0,
+          "start": 1,
+          "cost": 0
+        },
+        {
+          "day": 1,
+          "start": 2,
+          "cost": 1
+        },
+        {
+          "day": 2,
+          "start": 0,
+          "cost": 1
+        }
+      ],
+      "baseline": {
+        "day": 0,
+        "start": 1,
+        "room": "studio"
+      },
+      "preferredRooms": [
+        "studio"
+      ],
+      "roomPenalty": 2
+    },
+    {
+      "id": "earth",
+      "name": "露台土色采集",
+      "duration": 1,
+      "size": 24,
+      "groups": [
+        "禾苗组"
+      ],
+      "teachers": [
+        "田野教学席"
+      ],
+      "requires": [
+        "field"
+      ],
+      "slots": [
+        {
+          "day": 0,
+          "start": 1,
+          "cost": 0
+        },
+        {
+          "day": 1,
+          "start": 0,
+          "cost": 2
+        },
+        {
+          "day": 2,
+          "start": 0,
+          "cost": 0
+        }
+      ],
+      "baseline": {
+        "day": 0,
+        "start": 1,
+        "room": "yard"
+      }
+    },
+    {
+      "id": "sound",
+      "name": "环境声谱",
+      "duration": 2,
+      "size": 40,
+      "groups": [
+        "潮汐组"
+      ],
+      "teachers": [
+        "制图教学席",
+        "声音教学席"
+      ],
+      "requires": [
+        "stage"
+      ],
+      "slots": [
+        {
+          "day": 1,
+          "start": 0,
+          "cost": 0
+        },
+        {
+          "day": 0,
+          "start": 2,
+          "cost": 2
+        },
+        {
+          "day": 2,
+          "start": 1,
+          "cost": 1
+        }
+      ],
+      "baseline": {
+        "day": 1,
+        "start": 0,
+        "room": "forum"
+      }
+    },
+    {
+      "id": "grid",
+      "name": "方格编织",
+      "duration": 2,
+      "size": 24,
+      "groups": [
+        "星图组"
+      ],
+      "teachers": [
+        "造型教学席"
+      ],
+      "requires": [
+        "desk"
+      ],
+      "slots": [
+        {
+          "day": 1,
+          "start": 0,
+          "cost": 0
+        },
+        {
+          "day": 0,
+          "start": 2,
+          "cost": 1
+        },
+        {
+          "day": 2,
+          "start": 0,
+          "cost": 1
+        }
+      ],
+      "baseline": {
+        "day": 1,
+        "start": 0,
+        "room": "studio"
+      },
+      "preferredRooms": [
+        "studio"
+      ],
+      "roomPenalty": 1
+    },
+    {
+      "id": "pigment",
+      "name": "矿颜混色",
+      "duration": 2,
+      "size": 16,
+      "groups": [
+        "木纹组"
+      ],
+      "teachers": [
+        "版画教学席"
+      ],
+      "requires": [
+        "sink",
+        "bench"
+      ],
+      "slots": [
+        {
+          "day": 1,
+          "start": 1,
+          "cost": 0
+        },
+        {
+          "day": 0,
+          "start": 2,
+          "cost": 2
+        },
+        {
+          "day": 2,
+          "start": 0,
+          "cost": 1
+        }
+      ],
+      "baseline": {
+        "day": 1,
+        "start": 1,
+        "room": "ink"
+      }
+    },
+    {
+      "id": "wind",
+      "name": "屋顶风向测量",
+      "duration": 1,
+      "size": 25,
+      "groups": [
+        "禾苗组"
+      ],
+      "teachers": [
+        "田野教学席"
+      ],
+      "requires": [
+        "field"
+      ],
+      "slots": [
+        {
+          "day": 1,
+          "start": 2,
+          "cost": 0
+        },
+        {
+          "day": 0,
+          "start": 3,
+          "cost": 1
+        },
+        {
+          "day": 2,
+          "start": 1,
+          "cost": 2
+        }
+      ],
+      "baseline": {
+        "day": 1,
+        "start": 2,
+        "room": "yard"
+      }
+    },
+    {
+      "id": "fold",
+      "name": "折页展台",
+      "duration": 2,
+      "size": 30,
+      "groups": [
+        "潮汐组"
+      ],
+      "teachers": [
+        "制图教学席"
+      ],
+      "requires": [
+        "desk",
+        "screen"
+      ],
+      "slots": [
+        {
+          "day": 2,
+          "start": 1,
+          "cost": 0
+        },
+        {
+          "day": 0,
+          "start": 2,
+          "cost": 1
+        },
+        {
+          "day": 1,
+          "start": 2,
+          "cost": 2
+        }
+      ],
+      "baseline": {
+        "day": 2,
+        "start": 1,
+        "room": "studio"
+      },
+      "preferredRooms": [
+        "studio"
+      ],
+      "roomPenalty": 1
+    },
+    {
+      "id": "walk",
+      "name": "声音走读展",
+      "duration": 2,
+      "size": 50,
+      "groups": [
+        "灯塔组"
+      ],
+      "teachers": [
+        "声音教学席"
+      ],
+      "requires": [
+        "stage"
+      ],
+      "slots": [
+        {
+          "day": 2,
+          "start": 2,
+          "cost": 0
+        },
+        {
+          "day": 1,
+          "start": 2,
+          "cost": 1
+        },
+        {
+          "day": 0,
+          "start": 0,
+          "cost": 2
+        }
+      ],
+      "baseline": {
+        "day": 2,
+        "start": 2,
+        "room": "forum"
+      }
+    }
+  ]
+}
