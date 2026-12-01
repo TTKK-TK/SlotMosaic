@@ -306,7 +306,12 @@ for (const b of el('views').querySelectorAll('button'))
     s.view = b.dataset.view;
     showBoard();
   };
-for (const id of ['day', 'period', 'room']) el(id).onchange = controlText;
+for (const id of ['period', 'room']) el(id).onchange = controlText;
+el('day').onchange=()=>{
+  s.day=Number(el('day').value);
+  showBoard();
+  controlText();
+};
 el('toggleBlock').onclick = () => {
   if (!s.source || s.pending) return;
   const data = structuredClone(s.source),
