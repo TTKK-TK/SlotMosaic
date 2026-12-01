@@ -104,3 +104,5 @@ jobs:
           npm install --no-save --package-lock=false playwright@1.62.1
           npx --no-install playwright install --with-deps chromium
       - run: node tools/browser-smoke.mjs
+      - run: node resilience/browser-smoke.mjs
+      - run: python resilience/check_reference.py

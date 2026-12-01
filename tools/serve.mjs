@@ -20,9 +20,9 @@ const server = createServer(async (req, res) => {
       return;
     }
     const raw = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
-    const path = raw === '/' ? 'index.html' : raw.slice(1);
+    const path = (raw.endsWith('/') ? raw + 'index.html' : raw).slice(1);
     if (
-      !/^(?:index\.html|style\.css|mark\.svg|web\/[\w-]+\.(?:mjs|wasm)|examples\/[\w-]+\.json|docs\/[\w-]+\.png)$/.test(
+      !/^(?:index\.html|style\.css|mark\.svg|resilience\/(?:index\.html|style\.css|[\w-]+\.mjs)|web\/[\w-]+\.(?:mjs|wasm)|examples\/[\w-]+\.json|docs\/[\w-]+\.png)$/.test(
         path
       )
     )

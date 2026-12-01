@@ -4,6 +4,10 @@
 
 **[打开课表修复台](https://ttkk-tk.github.io/SlotMosaic/)**　·　[完整场景](examples/campus.json)　·　[临时维修](examples/disruption.json)　·　[算法与边界](docs/SOLVER.md)
 
+![工作台内实际求得的维修课表，显示三个移动课程和最优性下界](docs/preview.png)
+
+**[打开教室停用影响图](https://ttkk-tk.github.io/SlotMosaic/resilience/)**。逐个关闭原本开放的 59 个教室时段，34 种情况可以不挪课，22 种至少挪 1 场，另有 1 种至少挪 2 场、2 种至少挪 3 场。点击任一格可查看见证课表。[完整核对方法](docs/RESILIENCE.md)
+
 ## 看一次维修如何影响三场课
 
 1. 默认示例有 16 场活动、5 间教室和 3 个教学日。周一第 2 节关闭光学校准室，原本占两节的「暗箱与光路」无法继续按原计划开课。
