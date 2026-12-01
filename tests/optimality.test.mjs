@@ -7,10 +7,11 @@ const kernel = await createSolver(await readFile(new URL('../web/solver.wasm', i
 const score = (a, b) => a[0] - b[0] || a[1] - b[1];
 // Full Cartesian enumeration. It does not use the production candidate
 // expander, bit masks, variable ordering, lower bounds or cutoff logic.
-function brute(source) {
+function brute(source, allScores) {
   let best = null;
   function place(i, used, cur) {
     if (i === source.meetings.length) {
+      allScores.push(cur);
       if (!best || score(cur, best) < 0) best = cur;
       return;
     }
@@ -95,8 +96,19 @@ test('180 deterministic small instances agree with independent Cartesian enumera
         roomPenalty: 2,
       });
     }
-    const full = brute(source),
+    const allScores = [];
+    const full = brute(source, allScores),
       result = kernel.solve(source);
+    const nonDominated = [];
+    for (const pair of allScores.sort(score)) {
+      if (!nonDominated.length || pair[1] < nonDominated.at(-1)[1]) nonDominated.push(pair);
+    }
+    const frontier = kernel.frontier(source);
+    assert.equal(frontier.complete, true);
+    assert.deepEqual(
+      frontier.points.map((x) => [x.objective.moved, x.objective.preference]),
+      nonDominated
+    );
     if (!full) {
       impossible++;
       assert.equal(result.status, 'infeasible');

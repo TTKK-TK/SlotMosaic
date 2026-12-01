@@ -9,7 +9,7 @@ export async function createSolver(binary) {
   const { instance } = await WebAssembly.instantiate(binary, {}),
     kernel = instance.exports;
   const codes = ['infeasible', 'optimal', 'feasible', 'unknown'];
-  function solve(source, { nodeLimit = 120000, checkLimit = 12000000 } = {}) {
+  function solve(source, { nodeLimit = 120000, checkLimit = 12000000, maxMoves = null } = {}) {
     if (!Number.isSafeInteger(nodeLimit) || nodeLimit < 1 || nodeLimit > LIMITS.nodes)
       throw RangeError('Node limit must be 1–2,000,000.');
     if (!Number.isSafeInteger(checkLimit) || checkLimit < 1 || checkLimit > 200000000)
@@ -17,6 +17,21 @@ export async function createSolver(binary) {
     const p = compileScenario(source),
       M = p.meetings.length,
       C = p.options.length;
+    if (maxMoves !== null && (!Number.isInteger(maxMoves) || maxMoves < 0 || maxMoves > LIMITS.meetings))
+      throw RangeError('Move cap must be an integer from 0 to 64.');
+    let choices = p.options;
+    if (maxMoves !== null) {
+      choices = [];
+      for (const m of p.meetings) {
+        const group = p.options
+          .slice(m.first, m.first + m.count)
+          .sort(
+            (a, b) =>
+              a.cost - b.cost || a.move - b.move || a.absolute - b.absolute || a.roomIndex - b.roomIndex
+          );
+        choices.push(...group);
+      }
+    }
     const input = new Int32Array(kernel.memory.buffer, kernel.sm_input(), 5 * M + 4 * C);
     let k = 0;
     for (const m of p.meetings) {
@@ -26,20 +41,23 @@ export async function createSolver(binary) {
       input[k++] = m.hi;
       input[k++] = m.duration;
     }
-    for (const c of p.options) {
+    for (const c of choices) {
       input[k++] = c.absolute;
       input[k++] = c.roomIndex;
       input[k++] = c.move;
       input[k++] = c.cost;
     }
-    const code = kernel.sm_solve(M, p.numSlots, p.rooms.length, C, nodeLimit, checkLimit);
+    const code =
+      maxMoves === null
+        ? kernel.sm_solve(M, p.numSlots, p.rooms.length, C, nodeLimit, checkLimit)
+        : kernel.sm_capped(M, p.numSlots, p.rooms.length, C, nodeLimit, checkLimit, maxMoves);
     if (!codes[code]) throw Error('Invalid search ABI: ' + code);
     const result = new Int32Array(kernel.memory.buffer, kernel.sm_output(), 10 + M);
     const read = (a) => ({ moved: result[a], preference: result[a + 1] });
     const placements =
       code === 1 || code === 2
         ? p.meetings.map((m, i) => {
-            const c = p.options[result[10 + i]];
+            const c = choices[result[10 + i]];
             return {
               meeting: m.id,
               room: c.room,
@@ -62,6 +80,8 @@ export async function createSolver(binary) {
       checkLimit,
       limitReason: [null, 'nodes', 'checks'][result[9]],
       candidateCount: C,
+      priority: maxMoves === null ? 'moves-first' : 'preference-first',
+      maxMoves,
       objective: placements ? read(2) : null,
       lowerBound: code === 0 ? null : read(4),
       independentBound: code === 0 ? null : read(6),
@@ -117,5 +137,64 @@ export async function createSolver(binary) {
       trials: proofs,
     };
   }
-  return { solve, conflictCore };
+  function frontier(source, { totalNodes = 350000, totalChecks = 35000000 } = {}) {
+    if (
+      !Number.isSafeInteger(totalNodes) ||
+      totalNodes < 1 ||
+      totalNodes > 5000000 ||
+      !Number.isSafeInteger(totalChecks) ||
+      totalChecks < 1 ||
+      totalChecks > 200000000
+    )
+      throw RangeError('Invalid trade-off search budget.');
+    let nodes = 0,
+      checks = 0,
+      cap = source.meetings.length,
+      complete = false,
+      status = 'unknown';
+    const points = [],
+      trials = [];
+    let provisional = null;
+    while (cap >= 0 && nodes < totalNodes && checks < totalChecks) {
+      const r = solve(source, {
+        maxMoves: cap,
+        nodeLimit: Math.min(LIMITS.nodes, totalNodes - nodes),
+        checkLimit: Math.min(200000000, totalChecks - checks),
+      });
+      nodes += r.nodes;
+      checks += r.checks;
+      trials.push({ cap, status: r.status, nodes: r.nodes, checks: r.checks, lowerBound: r.lowerBound });
+      if (r.status === 'infeasible') {
+        complete = true;
+        status = points.length ? 'optimal' : 'infeasible';
+        break;
+      }
+      if (r.status !== 'optimal') {
+        if (r.placements) provisional = { objective: r.objective, placements: r.placements, cap };
+        status = points.length ? 'partial' : provisional ? 'bounded' : 'unknown';
+        break;
+      }
+      // A preference-optimal result, breaking ties by moves, cannot be dominated
+      // even by solutions outside this cap: those necessarily move more meetings.
+      points.push({ objective: r.objective, placements: r.placements, cap });
+      cap = r.objective.moved - 1;
+      if (cap < 0) {
+        complete = true;
+        status = 'optimal';
+      } else status = 'partial';
+    }
+    return {
+      format: 'slotmosaic-frontier',
+      version: 1,
+      scenario: source.name,
+      status,
+      complete,
+      nodes,
+      checks,
+      points: points.reverse(),
+      provisional,
+      trials,
+    };
+  }
+  return { solve, conflictCore, frontier };
 }

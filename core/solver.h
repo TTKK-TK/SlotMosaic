@@ -15,5 +15,9 @@ int32_t *sm_input();
 int32_t *sm_output();
 int32_t sm_solve(int32_t meetings, int32_t slots, int32_t rooms,
                  int32_t candidates, int32_t node_limit, int32_t check_limit);
+// Minimize preference first, breaking ties by moves, subject to max_moves.
+int32_t sm_capped(int32_t meetings, int32_t slots, int32_t rooms,
+                  int32_t candidates, int32_t node_limit, int32_t check_limit,
+                  int32_t max_moves);
 }
 #endif

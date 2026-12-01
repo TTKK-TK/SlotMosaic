@@ -5,7 +5,7 @@ import { createSolver } from '../web/solve.mjs';
 import { verifySchedule } from '../web/model.mjs';
 import { calendar, scheduleCSV } from '../web/export.mjs';
 const help =
-  'Usage: node tools/slot.mjs solve|core SCENARIO.json [--nodes 120000] [--checks 12000000] [--format json|csv|ics] [--first-day YYYY-MM-DD]\n       node tools/slot.mjs verify SCENARIO.json RESULT.json\n';
+  'Usage: node tools/slot.mjs solve|core|frontier SCENARIO.json [--nodes 120000] [--checks 12000000] [--max-moves N] [--format json|csv|ics] [--first-day YYYY-MM-DD]\n       node tools/slot.mjs verify SCENARIO.json RESULT.json\n';
 async function jsonFile(path) {
   const meta = await stat(path);
   if (!meta.isFile() || meta.size > 2 * 1024 * 1024)
@@ -18,6 +18,7 @@ export async function run(args) {
     allowPositionals: true,
     options: {
       help: { type: 'boolean', short: 'h' },
+      'max-moves': { type: 'string' },
       nodes: { type: 'string', default: '120000' },
       checks: { type: 'string', default: '12000000' },
       format: { type: 'string', default: 'json' },
@@ -27,7 +28,7 @@ export async function run(args) {
   if (values.help) return help;
   const [action, path, witness] = positionals;
   if (
-    !['solve', 'core', 'verify'].includes(action) ||
+    !['solve', 'core', 'verify', 'frontier'].includes(action) ||
     !path ||
     positionals.length !== (action === 'verify' ? 3 : 2)
   )
@@ -53,7 +54,18 @@ export async function run(args) {
       JSON.stringify(kernel.conflictCore(source, { nodeLimit, totalChecks: checkLimit }), null, 2) + '\n'
     );
   }
-  const result = kernel.solve(source, { nodeLimit, checkLimit });
+  if (action === 'frontier') {
+    if (values.format !== 'json') throw Error('The trade-off frontier is exported as JSON.');
+    return (
+      JSON.stringify(
+        kernel.frontier(source, { totalNodes: nodeLimit, totalChecks: checkLimit }),
+        null,
+        2
+      ) + '\n'
+    );
+  }
+  const maxMoves = values['max-moves'] === undefined ? null : Number(values['max-moves']);
+  const result = kernel.solve(source, { nodeLimit, checkLimit, maxMoves });
   if (values.format === 'json') return JSON.stringify(result, null, 2) + '\n';
   if (!result.placements) throw Error('This search has no feasible schedule to export.');
   if (values.format === 'csv') return scheduleCSV(source, result);

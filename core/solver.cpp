@@ -24,8 +24,13 @@ uint64_t resources[max_slots];
 uint32_t rooms[max_slots];
 Score best, root_bound;
 bool cut, recorded_root;
+bool preference_first;
+int move_cap;
 
 bool less(Score a, Score b) {
+  if (preference_first)
+    return a.preference < b.preference ||
+           (a.preference == b.preference && a.moved < b.moved);
   return a.moved < b.moved ||
          (a.moved == b.moved && a.preference < b.preference);
 }
@@ -74,22 +79,29 @@ void search(int assigned, Score cost) {
   }
   int pick = -1, fewest = max_candidates + 1;
   Score bound = cost;
+  int unavoidable_moves = cost.moved;
   for (int j = 0; j < n; j++) {
     if (chosen[j] >= 0)
       continue;
     const Meeting &m = courses[j];
-    int count = 0;
+    int count = 0, min_moved = 1;
     Score cheapest = {inf, inf};
     for (int k = m.first; k < m.first + m.count; k++) {
       if (!can_check())
         return;
-      if (fits(m, choices[k])) {
+      if (cost.moved + choices[k].cost.moved <= move_cap &&
+          fits(m, choices[k])) {
         count++;
+        if (choices[k].cost.moved < min_moved)
+          min_moved = choices[k].cost.moved;
         if (less(choices[k].cost, cheapest))
           cheapest = choices[k].cost;
       }
     }
     if (count == 0)
+      return;
+    unavoidable_moves += min_moved;
+    if (unavoidable_moves > move_cap)
       return;
     bound = add(bound, cheapest);
     if (count < fewest) {
@@ -108,7 +120,7 @@ void search(int assigned, Score cost) {
     if (!can_check())
       return;
     const Candidate &c = choices[k];
-    if (!fits(m, c))
+    if (cost.moved + c.cost.moved > move_cap || !fits(m, c))
       continue;
     chosen[pick] = k;
     toggle(m, c);
@@ -124,15 +136,17 @@ void search(int assigned, Score cost) {
 
 extern "C" int32_t *sm_input() { return input; }
 extern "C" int32_t *sm_output() { return output; }
-extern "C" int32_t sm_solve(int32_t meetings, int32_t slots, int32_t room_count,
-                            int32_t candidate_count, int32_t node_limit,
-                            int32_t max_checks) {
+static int32_t solve_mode(int32_t meetings, int32_t slots, int32_t room_count,
+                          int32_t candidate_count, int32_t node_limit,
+                          int32_t max_checks, int32_t cap, bool pref_first) {
   if (meetings < 0 || meetings > max_meetings || slots < 1 ||
       slots > max_slots || room_count < 1 || room_count > max_rooms ||
       candidate_count < 0 || candidate_count > max_candidates ||
       node_limit < 1 || node_limit > 2000000 || max_checks < 1 ||
-      max_checks > 200000000)
+      max_checks > 200000000 || cap < 0 || cap > max_meetings)
     return -1;
+  preference_first = pref_first;
+  move_cap = cap;
   n = meetings;
   limit = node_limit;
   visited = checks = reason = 0;
@@ -188,4 +202,16 @@ extern "C" int32_t sm_solve(int32_t meetings, int32_t slots, int32_t room_count,
   for (int j = 0; j < n; j++)
     output[10 + j] = best_choice[j];
   return status;
+}
+
+extern "C" int32_t sm_solve(int32_t meetings, int32_t slots, int32_t rooms,
+                            int32_t candidates, int32_t nodes, int32_t checks) {
+  return solve_mode(meetings, slots, rooms, candidates, nodes, checks,
+                    max_meetings, false);
+}
+extern "C" int32_t sm_capped(int32_t meetings, int32_t slots, int32_t rooms,
+                             int32_t candidates, int32_t nodes, int32_t checks,
+                             int32_t cap) {
+  return solve_mode(meetings, slots, rooms, candidates, nodes, checks, cap,
+                    true);
 }

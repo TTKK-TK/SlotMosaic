@@ -20,6 +20,7 @@ const args = [
   '-Wl,--export=sm_input',
   '-Wl,--export=sm_output',
   '-Wl,--export=sm_solve',
+  '-Wl,--export=sm_capped',
   'core/solver.cpp',
   '-o',
   'web/solver.wasm',
