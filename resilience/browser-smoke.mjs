@@ -101,6 +101,15 @@ try {
   await page.locator('[data-cell="3"]').focus();
   await page.keyboard.press('Enter');
   assert.equal(await text(page, 'occupants'), '无');
+  await page.locator('[data-example="disruption"]').click();
+  await done(page);
+  assert.equal(await text(page, 'base'), '3 场 / 12 分');
+  assert.equal(await page.locator('[data-cell="59"]').textContent(), '0');
+  await page.locator('[data-metric="total"]').click();
+  assert.equal(await page.locator('[data-cell="59"]').textContent(), '3');
+  await page.locator('[data-metric="extra"]').click();
+  await page.locator('[data-example="campus"]').click();
+  await done(page);
   await page.locator('#settings summary').click();
   await page.locator('#nodes').fill('17');
   await page.locator('#run').click();

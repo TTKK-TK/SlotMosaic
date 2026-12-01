@@ -80,6 +80,10 @@
               <h2 id="title">教室 × 时段</h2>
               <p id="context"></p>
             </div>
+            <div class="metric" role="group" aria-label="热图移动指标">
+              <button type="button" data-metric="extra" aria-pressed="true">额外移动</button>
+              <button type="button" data-metric="total" aria-pressed="false">总移动</button>
+            </div>
           </div>
           <div id="days" class="days" aria-label="选择日期"></div>
           <div id="matrixWrap" tabindex="0" aria-label="停用影响图，可横向滚动">
@@ -91,7 +95,8 @@
             ><span><i class="failed"></i>无解</span><span><i class="blocked"></i>原已关闭</span>
           </div>
           <p class="caption">
-            已证实的数字是对录入参考位置的最少总移动场数。空圈表示未加本次关闭的那张方案在此格没有课；“≤”表示目前找到的上界。
+            <span id="metricHint"></span>
+            空圈表示未加本次关闭的那张方案在此格没有课。“≤”表示目前找到的上界。
           </p>
         </section>
         <aside class="inspector">

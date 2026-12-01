@@ -15,6 +15,8 @@ Closing the optics room on Monday in period 2 affects the second half of the dou
 
 ## What a cell measures
 
+The heatmap initially displays **additional moves** attributable to an extra closure. Switch to **total moves** to include repairs that the original situation already requires. In the maintenance fixture, closing the unused roof room on Wednesday in period 4 shows **0 additional** or **3 total**. If the original minimum is unproven, the additional view shows an undetermined value.
+
 Each solve receives the same rooms, people, candidate times and *declared* reference placements. Exactly one new `{day, period}` is appended to the selected room’s original blocked list. Existing closures stay in place. Neighboring periods of a double-period course are tested separately; closing either one disallows that placement. The ordinary moves-first Wasm kernel minimizes the number of meetings that move before comparing preference cost.
 
 The no-extra-closure result is a separate solved schedule. The table calls it the **original plan**. Imported references can already conflict with the room calendar. For such an input, the minimum **total** moves can include repairs required before the added closure. If both move minima are known, **additional minimum moves** subtracts the original move minimum from the closure minimum. A closure can increase the move count and reduce the secondary preference cost. For example, closing the forum on Monday in period 1 yields 1 move and 0 preference points.

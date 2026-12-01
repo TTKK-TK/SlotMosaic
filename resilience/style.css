@@ -525,3 +525,21 @@ footer button {
   border-radius: 50%;
   opacity: 0.7;
 }
+.metric {
+  display: flex;
+  align-self: flex-start;
+  gap: 3px;
+  flex-shrink: 0;
+}
+.metric button {
+  font-size: 12px;
+  padding: 5px 7px;
+}
+.metric button[aria-pressed='true'] {
+  background: #e7e2f0;
+  color: #362954;
+  border-color: #7764a2;
+}
+.matrix-card .card-head {
+  flex-wrap: wrap;
+}

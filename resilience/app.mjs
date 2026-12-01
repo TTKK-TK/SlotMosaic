@@ -15,6 +15,7 @@ let worker = null,
   selected = null,
   filterDay = -1;
 let source = { example: 'campus' };
+let metric = 'extra';
 const n = (tag, text) => {
   const e = document.createElement(tag);
   if (text !== undefined) e.textContent = text;
@@ -54,22 +55,23 @@ function cellStyle(c) {
       return ['limited', '?'];
     case 'infeasible':
       return ['failed', '×'];
-    case 'feasible':
-      return [
-        'limited',
-        report.referencedMeetings
-          ? c.minimumMoves === null
-            ? '≤' + c.objective.moved
-            : c.minimumMoves + '*'
-          : '可排*',
-      ];
   }
-  if (c.minimumMoves === null) return ['occupied', '可排'];
-  if (c.minimumMoves > 0) return ['impact' + (c.minimumMoves >= 3 ? ' severe' : ''), String(c.minimumMoves)];
+  const partial = c.status === 'feasible';
+  if (!report.referencedMeetings) return [partial ? 'limited' : 'occupied', partial ? '可排*' : '可排'];
+  const base = metric === 'total' ? 0 : report.original.minimumMoves;
+  if (base === null) return ['limited', '未定'];
+  const value = metric === 'total' ? c.minimumMoves : c.additionalMoves;
+  if (partial) return ['limited', value === null ? '≤' + (c.objective.moved - base) : value + '*'];
+  if (value === null) return ['limited', '未定'];
+  if (value > 0) return ['impact' + (value >= 3 ? ' severe' : ''), String(value)];
   return [c.originalOccupants?.length === 0 ? 'free' : 'occupied', '0'];
 }
 function renderMatrix() {
   if (!report) return;
+  el('metricHint').textContent =
+    metric === 'extra'
+      ? '额外移动等于本次最少总移动减去原方案的最少总移动。'
+      : '总移动按录入的参考位置计算，包含原方案本来就需要的调整。';
   const table = el('matrix'),
     D = report.days.map((_, i) => i).filter((i) => filterDay < 0 || i === filterDay),
     P = report.periods.length,
@@ -257,6 +259,7 @@ function stop(show) {
   worker = null;
   el('cancel').disabled = true;
   el('progress').hidden = true;
+  el('csv').disabled = el('json').disabled = !report;
   if (show) notice(report ? '已取消计算，保留上一次完整结果。' : '已取消计算。');
 }
 function start() {
@@ -280,6 +283,7 @@ function start() {
   const here = source;
   const w = new Worker(new URL('./worker.mjs', import.meta.url), { type: 'module' });
   worker = w;
+  el('csv').disabled = el('json').disabled = true;
   el('cancel').disabled = false;
   el('progress').hidden = false;
   el('progress').removeAttribute('value');
@@ -328,6 +332,13 @@ el('file').onchange = (e) => {
   }
 };
 el('cancel').onclick = () => stop(true);
+for (const b of document.querySelectorAll('[data-metric]'))
+  b.onclick = () => {
+    metric = b.dataset.metric;
+    for (const option of document.querySelectorAll('[data-metric]'))
+      option.setAttribute('aria-pressed', String(option === b));
+    renderMatrix();
+  };
 el('run').onclick = start;
 function save(suffix, parts, type) {
   const a = n('a'),
