@@ -1,5 +1,6 @@
 import { compileScenario, verifySchedule } from './model.mjs';
 import { calendar, scheduleCSV } from './export.mjs';
+import { mountTradeoffs } from './tradeoffs.mjs';
 
 const el = (id) => document.getElementById(id);
 const s = {
@@ -18,6 +19,7 @@ const s = {
   pending: false,
 };
 const counts = new Intl.NumberFormat('zh-CN');
+const setTradeSource = mountTradeoffs(download);
 const display = {
   optimal: '已证明最优',
   feasible: '找到可行课表',
@@ -126,6 +128,7 @@ function controlText() {
 function render() {
   const m = s.model,
     r = s.result;
+  setTradeSource(s.source);
   el('name').textContent = s.source.name;
   el('sizes').textContent =
     m.meetings.length + ' 场 · ' + m.rooms.length + ' 间教室 · ' + m.days.length + ' 个教学日';
@@ -307,8 +310,8 @@ for (const b of el('views').querySelectorAll('button'))
     showBoard();
   };
 for (const id of ['period', 'room']) el(id).onchange = controlText;
-el('day').onchange=()=>{
-  s.day=Number(el('day').value);
+el('day').onchange = () => {
+  s.day = Number(el('day').value);
   showBoard();
   controlText();
 };

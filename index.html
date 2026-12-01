@@ -87,6 +87,27 @@
         </aside>
       </div>
       <p id="status" role="status">正在计算…</p>
+      <section class="panel" id="tradeoffs">
+        <div class="row">
+          <div>
+            <h2>多挪一场，能换来什么？</h2>
+            <p>比较移动数和偏好代价。每个列出的取舍点都已经证明：无法同时把这两项做得更好。</p>
+          </div>
+          <div class="actions">
+            <button id="tradeRun">计算取舍方案</button><button id="tradeStop" disabled>停止</button>
+          </div>
+        </div>
+        <p id="tradeStatus" role="status"></p>
+        <div id="tradePoints" class="examples"></div>
+        <div id="tradeDetail" hidden>
+          <h3 id="tradeTitle"></h3>
+          <ul id="tradeChanges"></ul>
+          <div class="actions">
+            <button id="tradeCSV">保存所选方案 CSV ↓</button>
+          </div>
+        </div>
+        <button id="tradeJSON" hidden>下载全部取舍 JSON ↓</button>
+      </section>
       <section id="conflict" hidden class="panel">
         <h2>无法同时安排的课程</h2>
         <p>逐次拿掉一场课重新求解，找出仍然冲突的一组。</p>
