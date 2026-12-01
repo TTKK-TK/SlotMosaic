@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f2f0e9" />
+    <title>教室停用影响图 · SlotMosaic</title>
+    <link rel="icon" href="../mark.svg" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <a href="../" class="brand"><img src="../mark.svg" alt="" />SlotMosaic</a>
+        <nav><a href="../">课表修复台</a><a href="https://github.com/TTKK-TK/SlotMosaic">GitHub ↗</a></nav>
+      </div>
+    </header>
+    <main>
+      <div class="intro">
+        <div>
+          <h1>教室停用影响图</h1>
+          <p>每次只关闭一间教室的一节课，找出哪些时段一动就牵连多场。</p>
+        </div>
+        <label class="upload"
+          >导入课表 JSON<input id="file" type="file" accept=".json,application/json"
+        /></label>
+      </div>
+      <div class="control">
+        <div class="examples" aria-label="场景">
+          <button data-example="campus" aria-pressed="true">原课表</button
+          ><button data-example="disruption" aria-pressed="false">光学校准室维修</button
+          ><button data-example="impossible" aria-pressed="false">三课两时段</button>
+        </div>
+        <details id="settings">
+          <summary>搜索预算</summary>
+          <div class="settings-grid">
+            <label
+              >每次最多节点<input
+                id="nodes"
+                type="number"
+                min="1"
+                max="400000"
+                step="1"
+                value="30000" /></label
+            ><label
+              >每次最多检查<input
+                id="checks"
+                type="number"
+                min="1"
+                max="20000000"
+                step="1"
+                value="1000000" /></label
+            ><label
+              >总节点<input
+                id="totalNodes"
+                type="number"
+                min="1"
+                max="4000000"
+                step="1"
+                value="1000000" /></label
+            ><label
+              >总检查<input id="totalChecks" type="number" min="1" max="100000000" step="1" value="24000000"
+            /></label>
+          </div>
+        </details>
+        <button id="run">重新计算</button><button id="cancel" disabled>取消</button>
+      </div>
+      <p id="notice" role="status">正在逐一关闭教室时段…</p>
+      <progress id="progress" max="1" value="0" aria-label="分析进度"></progress>
+      <section class="stats" aria-label="分析摘要">
+        <div><small>原方案 · 移动 / 代价</small><b id="base">—</b><small id="baseClass"></small></div>
+        <div><small>实际求解 / 可关闭时段</small><b id="tested">—</b></div>
+        <div><small>已证明最优</small><b id="proved">—</b></div>
+        <div><small>已证明无解</small><b id="impossible">—</b></div>
+      </section>
+      <div class="columns">
+        <section class="matrix-card">
+          <div class="card-head">
+            <div>
+              <h2 id="title">教室 × 时段</h2>
+              <p id="context"></p>
+            </div>
+          </div>
+          <div id="days" class="days" aria-label="选择日期"></div>
+          <div id="matrixWrap" tabindex="0" aria-label="停用影响图，可横向滚动">
+            <table id="matrix"></table>
+          </div>
+          <div class="legend">
+            <span><i class="free"></i>原方案空闲</span><span><i class="occupied"></i>原方案有课</span
+            ><span><i class="impact"></i>须移动</span><span><i class="limited"></i>仅有上界 / 未知</span
+            ><span><i class="failed"></i>无解</span><span><i class="blocked"></i>原已关闭</span>
+          </div>
+          <p class="caption">
+            已证实的数字是对录入参考位置的最少总移动场数。空圈表示未加本次关闭的那张方案在此格没有课；“≤”表示目前找到的上界。
+          </p>
+        </section>
+        <aside class="inspector">
+          <div class="card-head">
+            <div>
+              <h2>所选关闭情景</h2>
+              <p id="which">选择一个时段</p>
+            </div>
+          </div>
+          <div class="readout">
+            <span id="proof">—</span><strong id="objective">—</strong><small id="difference"></small>
+          </div>
+          <dl>
+            <div>
+              <dt>原方案在用</dt>
+              <dd id="occupants">—</dd>
+            </div>
+            <div>
+              <dt>录入参考在用</dt>
+              <dd id="references">—</dd>
+            </div>
+            <div>
+              <dt>证明下界</dt>
+              <dd id="bound">—</dd>
+            </div>
+            <div>
+              <dt>搜索用量</dt>
+              <dd id="usage">—</dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+      <section class="changes">
+        <div class="card-head">
+          <div>
+            <h2>该情景的一份调整建议</h2>
+            <p id="explain">有可行课表时显示参考位置、原方案和新位置。</p>
+          </div>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>课程</th>
+                <th>录入参考</th>
+                <th>原方案</th>
+                <th>关闭后建议</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </section>
+      <footer>
+        <p>各格独立求解，关闭不会相互累积。没有录入参考位置的课程不计入移动数。</p>
+        <div>
+          <button id="csv" disabled>下载矩阵 CSV</button><button id="json" disabled>下载完整 JSON</button>
+        </div>
+      </footer>
+    </main>
+    <script type="module" src="./app.mjs"></script>
+  </body>
+</html>
