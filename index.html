@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f4f1eb" />
+    <title>SlotMosaic · 课表修复台</title>
+    <meta
+      name="description"
+      content="临时封闭教室，求出一张尽量少挪课程的新课表，查看冲突、验证最优性并导出日历。"
+    />
+    <link rel="icon" href="./mark.svg" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="nav">
+        <a class="brand" href="#main"><img src="./mark.svg" alt="" />SlotMosaic</a>
+        <nav>
+          <button id="help">排课规则</button
+          ><a href="https://github.com/TTKK-TK/SlotMosaic">GitHub ↗</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main">
+      <div class="intro">
+        <div>
+          <h1>课表修复台</h1>
+          <p>一间教室临时关闭，最少得挪几场课？</p>
+        </div>
+        <div class="actions">
+          <button id="open" class="primary">打开课表 JSON</button
+          ><input id="file" type="file" hidden accept=".json,application/json" /><button id="saveInput">
+            保存当前设置 ↓
+          </button>
+        </div>
+      </div>
+      <div class="examples" aria-label="原创排课样例">
+        <button data-source="campus">原课表</button
+        ><button data-source="disruption" aria-pressed="true">光学校准室维修</button
+        ><button data-source="impossible">三课两时段</button>
+      </div>
+      <section class="score">
+        <div><span>求解结果</span><strong id="proof">正在求解</strong></div>
+        <div><span>移动课程</span><strong id="moveCount">—</strong></div>
+        <div><span>偏好代价</span><strong id="cost">—</strong></div>
+        <div><span>最优性下界</span><strong id="bound">—</strong></div>
+      </section>
+      <div class="desk">
+        <section class="sheet">
+          <div class="sheetHead">
+            <div>
+              <h2 id="name">棱镜工坊开放周</h2>
+              <p id="sizes"></p>
+            </div>
+            <div class="seg" id="views">
+              <button data-view="grid" aria-pressed="true">课表</button
+              ><button data-view="list" aria-pressed="false">清单</button>
+            </div>
+          </div>
+          <div id="days" class="days" aria-label="教学日"></div>
+          <div id="boardWrap" tabindex="0" aria-label="按教室和时段排布的课表，可横向滚动">
+            <div id="board"></div>
+          </div>
+          <div id="list" hidden></div>
+          <p id="boardHint">带箭头的课程与参考课表位置不同。点课程可看原位置。</p>
+        </section>
+        <aside>
+          <section>
+            <h2>教室可用时间</h2>
+            <p>改变一个时段，再看哪些课跟着移动。</p>
+            <label>教室<select id="room"></select></label>
+            <div class="pair">
+              <label>日期<select id="day"></select></label
+              ><label>时段<select id="period"></select></label>
+            </div>
+            <button id="toggleBlock" class="primary">关闭这个时段</button
+            ><button id="undo" disabled>撤销改动</button>
+          </section>
+          <section>
+            <h2>所选课程</h2>
+            <strong id="chosen">—</strong>
+            <p id="people"></p>
+            <p id="was"></p>
+            <p id="now"></p>
+          </section>
+        </aside>
+      </div>
+      <p id="status" role="status">正在计算…</p>
+      <section id="conflict" hidden class="panel">
+        <h2>无法同时安排的课程</h2>
+        <p>逐次拿掉一场课重新求解，找出仍然冲突的一组。</p>
+        <button id="explain">查找冲突组</button>
+        <p id="coreResult"></p>
+        <ul id="coreList"></ul>
+      </section>
+      <section class="panel">
+        <div class="row">
+          <div>
+            <h2>改动清单</h2>
+            <p id="changesNote"></p>
+          </div>
+          <button id="rebase">按当前课表设参考</button>
+        </div>
+        <div class="overflow">
+          <table>
+            <thead>
+              <tr>
+                <th>课程</th>
+                <th>参考位置</th>
+                <th>建议位置</th>
+              </tr>
+            </thead>
+            <tbody id="changes"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="row">
+          <div>
+            <h2>导出课表</h2>
+            <p>用日历查看整周安排，或下载可重新核验的求解结果。</p>
+          </div>
+          <div class="actions">
+            <label>第一个教学日 <input id="date" type="date" /></label
+            ><button id="ics">日历 ICS ↓</button><button id="csv">课表 CSV ↓</button
+            ><button id="json">求解结果 JSON ↓</button>
+          </div>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="row">
+          <div>
+            <h2>搜索边界</h2>
+            <p id="stats"></p>
+          </div>
+          <label
+            >最多搜索节点
+            <select id="budget">
+              <option value="1">1</option>
+              <option value="1000">1,000</option>
+              <option value="120000" selected>120,000</option>
+              <option value="500000">500,000</option>
+            </select></label
+          ><button id="cancel" disabled>停止搜索</button>
+        </div>
+      </section>
+      <footer>
+        <span>SlotMosaic · C++20 / WebAssembly</span
+        ><a href="./examples/campus.json" download>下载原课表样例</a
+        ><a href="https://github.com/TTKK-TK/SlotMosaic">源码与验证 ↗</a>
+      </footer>
+    </main>
+    <dialog id="info">
+      <form method="dialog">
+        <h2>先少动课，再选更合适的时段</h2>
+        <p>
+          同一个教室、老师或班组在同一节只能安排一场。连堂课占据每一节，教室还要满足容量、设备和可用时间。
+        </p>
+        <p>
+          求解器先尽量少改参考课表，再在同样的改动数里降低偏好代价。因此「移动 3 场、代价
+          12」优先于「移动 4 场、代价 9」。
+        </p>
+        <p>
+          只有排除所有更优解，或已找到与下界相同的方案时，页面才显示「已证明最优」。搜索预算耗尽时会说明当前是否已有可用课表。
+        </p>
+        <button class="primary">返回课表</button>
+      </form>
+    </dialog>
+    <script type="module" src="./web/app.mjs"></script>
+  </body>
+</html>
